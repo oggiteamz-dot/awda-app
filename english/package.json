@@ -1,0 +1,19 @@
+{
+  "name": "awda-en",
+  "version": "1.0.0",
+  "description": "Awda, English edition: prayer, qada, fasting and the Islamic will. Installable, works offline.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "build": "node scripts/build.mjs"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "jspdf": "^4.2.1"
+  },
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

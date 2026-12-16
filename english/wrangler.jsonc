@@ -1,0 +1,10 @@
+{
+  "name": "awda-en",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "dist/public", "binding": "ASSETS", "run_worker_first": ["/api/*"], "not_found_handling": "none" },
+  "kv_namespaces": [{ "binding": "WILLS", "id": "114f48f3c363494a8c01097ae79a23a8" }],
+  "ratelimits": [{ "name": "RATE", "namespace_id": "8951", "simple": { "limit": 8, "period": 60 } }]
+}
