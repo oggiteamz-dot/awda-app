@@ -1,0 +1,24 @@
+/* Builds dist/: hashed app files, the service worker that lists every one of them, and the Worker that serves it. */
+import { build } from 'esbuild';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs'; import path from 'node:path';
+const out = 'dist', pub = `${out}/public`; fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(pub, { recursive: true });
+const version = `1.0.0 (${new Date().toISOString().slice(0, 16).replace('T', ' ')})`;
+const r = await build({ entryPoints: { app: 'src/main.js', viewer: 'src/viewer.js', style: 'src/style.css' }, bundle: true, splitting: true, format: 'esm', minify: true, target: ['es2021', 'safari15'], outdir: `${pub}/a`, entryNames: '[name]-[hash]', chunkNames: 'c-[hash]', metafile: true, external: ['/fonts/*', 'html2canvas', 'dompurify', 'canvg'], define: { __VERSION__: JSON.stringify(version) }, legalComments: 'none' });
+const f = (n) => Object.keys(r.metafile.outputs).find((x) => path.basename(x).startsWith(`${n}-`)).replace(`${pub}/`, '');
+fs.cpSync('public', pub, { recursive: true });
+const page = (src, dst) => fs.writeFileSync(`${pub}/${dst}`, fs.readFileSync(src, 'utf8').replace('%CSS%', f('style')).replace('%JS%', f('app')).replace('%VJS%', f('viewer')));
+page('src/index.html', 'index.html'); page('src/viewer.html', 'w.html');
+fs.writeFileSync(`${pub}/_headers`, `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\n/a/*\n  Cache-Control: public, max-age=31536000, immutable\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/sw.js\n  Cache-Control: no-cache\n`);
+const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
+const files = walk(pub).filter((x) => !/_headers$/.test(x)).map((x) => x.replace(pub, '')), h = createHash('sha256'); files.forEach((x) => h.update(x).update(fs.readFileSync(pub + x)));
+const v = h.digest('hex').slice(0, 12), list = files.map((x) => (x === '/index.html' ? '/' : x === '/w.html' ? '/w' : x));
+fs.writeFileSync(`${pub}/sw.js`, `const V='awda-en-${v}',F=${JSON.stringify(list)};
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('awda-en-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/api/'))return;
+const k=e.request.mode==='navigate'?(u.pathname.startsWith('/w')?'/w':'/'):u.pathname;e.respondWith(caches.open(V).then(c=>c.match(k)).then(r=>r||fetch(e.request)));});
+`);
+fs.writeFileSync(`${pub}/version.json`, JSON.stringify({ version, build: v }));
+console.log('built', v, files.length, 'files', (files.reduce((n, x) => n + fs.statSync(pub + x).size, 0) / 1024).toFixed(0), 'KB');
+for (const [k, o] of Object.entries(r.metafile.outputs)) if (o.bytes > 20000) console.log(' ', path.basename(k), (o.bytes / 1024).toFixed(0), 'KB');
