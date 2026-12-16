@@ -1,0 +1,19 @@
+/* At the time of dying. Eight topics on swipe cards, in English from the Arabic text Samer reviewed in July 2026. */
+import { head, ic, $, $$ } from '../core/ui.js';
+const C = [
+  ['astrolabe', 'How to lay the person', '', ['Lay them on their back, with the soles of their feet facing the qibla.']],
+  ['people', 'The two testimonies', 'The Prophet, peace be upon him and his family, said: “Teach your dying to say there is no god but Allah, for it brings down sins.”', ['Help them say the two testimonies of faith, and affirm the twelve Imams, peace be upon them.', '<span class="ar" style="display:block">أشهد أن لا إله إلا الله، وأشهد أنّ محمّداً رسول الله</span>Ashhadu an la ilaha illa Allah, wa ashhadu anna Muhammadan rasul Allah.']],
+  ['sun', 'The words of relief', 'Say these slowly with them, the Kalimat al-Faraj:', ['<span class="ar" style="display:block">لا إله إلا الله الحليم الكريم، لا إله إلا الله العليّ العظيم، سبحان الله ربّ السماوات السبع وربّ الأرضين السبع وما فيهنّ وما بينهنّ وربّ العرش العظيم، والحمد لله ربّ العالمين</span>There is no god but Allah, the Forbearing, the Generous. There is no god but Allah, the High, the Great. Glory to Allah, Lord of the seven heavens and the seven earths, of all that is in them and between them, and Lord of the great Throne. Praise be to Allah, Lord of the worlds.']],
+  ['moon', 'Repentance and dua', 'Help them turn back to God, while there is still time to.', ['Seven times:<span class="ar" style="display:block">أعوذ بالله العظيم ربّ العرش الكريم من كلّ عِرقٍ نقّار ومن شرّ حرّ النار</span>I seek refuge in Allah the Great, Lord of the noble Throne, from every throbbing vein and from the heat of the Fire.', '<span class="ar" style="display:block">يا من يقبل اليسير ويعفو عن الكثير، اقبل منّي اليسير واعفُ عنّي الكثير، إنّك أنت العفوّ الغفور</span>You who accept the little and pardon the much, accept the little from me and pardon my much. You are the Pardoning, the Forgiving.']],
+  ['prayer', 'Their place of prayer', '', ['If you can, move them to the spot where they used to pray.']],
+  ['knowledge', 'Quran to read beside them', 'Especially:', ['Surah al-Saffat and Surah Ya-Sin', 'Ayat al-Kursi (2:255) and the verse of al-Araf (7:54 to 56)', 'The last three verses of al-Baqarah (2:284 to 286)', 'Surah al-Ahzab', 'Remind them to think well of God, and give them the good news of meeting Him.']],
+  ['minus', 'What’s better avoided', 'These are disliked beside the person:', ['Crying near them', 'Someone in a state of janaba, or on her period, being with them at that moment', 'A lot of talking', 'Wailing']],
+  ['ihtidar', 'Once they have passed', 'It’s recommended to:', ['Close their eyes and their mouth', 'Straighten their arms by their sides, and their legs', 'Cover them with a cloth', 'Let the believers know, so they can come to the funeral', 'Not delay the burial']],
+];
+export function guide(root) {
+  root.innerHTML = `${head({ title: 'At the time of dying', sub: 'May Allah help you. Take a breath. These are recommended acts, so leave whatever you can’t do.', back: '#/' })}<main class="wrap">
+    <div class="snap" tabindex="0" aria-label="Eight cards. Swipe sideways.">${C.map(([i, t, s, l], k) => `<article class="gcard"><div class="between"><span class="g">${ic(i)}</span><span class="soft small num">${k + 1} of 8</span></div><h2 style="font-size:26px">${t}</h2>${s ? `<p>${s}</p>` : ''}${l.length > 1 ? `<ul>${l.map((x) => `<li>${x}</li>`).join('')}</ul>` : `<p>${l[0]}</p>`}</article>`).join('')}</div>
+    <div class="dots" aria-hidden="true">${C.map((_, k) => `<i class="${k ? '' : 'on'}"></i>`).join('')}</div><p class="soft small" style="text-align:center">Swipe for the next card. This page works with no internet.</p></main>`;
+  const s = $('.snap', root), d = $$('.dots i', root);
+  s.onscroll = () => { const w = s.firstElementChild.offsetWidth + 14, k = Math.round(s.scrollLeft / w); d.forEach((x, n) => x.classList.toggle('on', n === k)); };
+}
